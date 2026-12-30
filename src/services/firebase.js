@@ -10,6 +10,9 @@ const firebaseService = {
   },
   updatePoll: () => {},
   deletePoll: () => {},
+  createPoll: () => {
+
+  }
 };
 
 export default firebaseService;
