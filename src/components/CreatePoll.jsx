@@ -30,8 +30,9 @@ const CreatePoll = () => {
 
   const submitPoll = async () => {
     const firebaseOptions = {};
+    const validOptions = options.filter(option => option.value.trim());
 
-    options.forEach((option, index) => {
+    validOptions.forEach((option, index) => {
       firebaseOptions[`opt_${index}`] = {
         value: option.value,
         vote: 0,
