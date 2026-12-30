@@ -1,4 +1,4 @@
-import { onValue, ref, update, increment } from "firebase/database";
+import { ref, update, increment } from "firebase/database";
 import { useEffect, useState } from "react";
 import { db } from "../firebase";
 import {
@@ -7,6 +7,7 @@ import {
   setLocalStorageItem,
 } from "../utils/localStorage";
 import PollsCard from "./PollsCard";
+import firebaseService from "../services/firebase";
 
 const Polls = () => {
   const [polls, setPolls] = useState([]);
@@ -35,29 +36,30 @@ const Polls = () => {
     }, {});
   };
 
-  useEffect(() => {
-    const unsubscribe = onValue(ref(db, "polls"), (snapshot) => {
-      const data = snapshot.val() || {};
-      const pollKeys = Object.keys(data);
-      const tranformedData = pollKeys.map((pollKey) => {
-        const optionKeys = Object.keys(data[pollKey].options);
-        const options = optionKeys.map((option) => {
-          return {
-            value: data[pollKey].options[option].value,
-            vote: data[pollKey].options[option].vote,
-            id: option,
-          };
-        });
-
+  const parseAndSetPollsData = (data) => {
+    const pollKeys = Object.keys(data);
+    const tranformedData = pollKeys.map((pollKey) => {
+      const optionKeys = Object.keys(data[pollKey].options);
+      const options = optionKeys.map((option) => {
         return {
-          title: data[pollKey].title,
-          id: pollKey,
-          options,
-          results: generateResult(options),
+          value: data[pollKey].options[option].value,
+          vote: data[pollKey].options[option].vote,
+          id: option,
         };
       });
-      setPolls(tranformedData);
+
+      return {
+        title: data[pollKey].title,
+        id: pollKey,
+        options,
+        results: generateResult(options),
+      };
     });
+    setPolls(tranformedData);
+  };
+
+  useEffect(() => {
+    const unsubscribe = firebaseService.getPolls(parseAndSetPollsData);
 
     return () => {
       unsubscribe();
