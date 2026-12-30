@@ -1,6 +1,4 @@
-import { ref, update, increment } from "firebase/database";
 import { useEffect, useState } from "react";
-import { db } from "../firebase";
 import {
   getLocalStorageItem,
   LOCAL_STORAGE_KEYS,
@@ -8,7 +6,7 @@ import {
 } from "../utils/localStorage";
 import PollsCard from "./PollsCard";
 import firebaseService from "../services/firebase";
-import './Polls.css';
+import "./Polls.css";
 
 const Polls = () => {
   const [polls, setPolls] = useState([]);
@@ -16,8 +14,7 @@ const Polls = () => {
 
   const onChangeVote = async (e, pollKey) => {
     try {
-      const keyRef = ref(db, `polls/${pollKey}/options/${e.target.value}`);
-      await update(keyRef, { vote: increment(1) });
+      await firebaseService.updatePoll(pollKey, e.target.value);
       updateLocalStorage(pollKey, e.target.value);
     } catch (err) {
       console.log(err);
@@ -45,6 +42,10 @@ const Polls = () => {
         id: option,
       };
     });
+  };
+
+  const deletePoll = async (pollKey) => {
+    await firebaseService.deletePoll(pollKey);
   };
 
   useEffect(() => {
@@ -79,6 +80,7 @@ const Polls = () => {
           poll={poll}
           alreadyVotedPolls={alreadyVotedPolls}
           onChangeVote={onChangeVote}
+          deletePoll={deletePoll}
           key={poll.id}
         />
       ))}

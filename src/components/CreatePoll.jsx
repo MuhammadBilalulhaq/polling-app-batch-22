@@ -1,7 +1,6 @@
 import "./CreatePoll.css";
 import { useState } from "react";
-import { db } from "../firebase";
-import { push, ref } from "firebase/database";
+import firebaseService from "../services/firebase";
 const CreatePoll = () => {
   const [options, setOptions] = useState([]);
   const [pollTitle, setPollTitle] = useState("");
@@ -44,11 +43,7 @@ const CreatePoll = () => {
       options: firebaseOptions,
     };
 
-    try {
-      await push(ref(db, "polls"), poll);
-    } catch (err) {
-      console.log(err);
-    }
+    firebaseService.createPoll(poll);
 
     setOptions([]);
     setPollTitle("");
